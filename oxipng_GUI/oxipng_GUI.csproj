@@ -5,10 +5,11 @@
     <TargetFramework>net48</TargetFramework>
     <LangVersion>latest</LangVersion>
     <Nullable>enable</Nullable>
-    <UseWindowsForms>true</UseWindowsForms>
+    <UseWPF>true</UseWPF>
     <ImplicitUsings>enable</ImplicitUsings>
     <RootNamespace>OxipngGui</RootNamespace>
     <ApplicationIcon>Resources\oxipng_GUI.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
   </PropertyGroup>
 
@@ -36,11 +37,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Content Include="Resources\oxipng_GUI.ico" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <EmbeddedResource Include="$(OxipngExe)" LogicalName="OxipngGui.oxipng.exe" Visible="false" />
+    <EmbeddedResource Include="$(OxipngZip)" LogicalName="OxipngGui.oxipng.zip" Visible="false" />
     <EmbeddedResource Include="$(OxipngLicense)" LogicalName="OxipngGui.oxipng-LICENSE.txt" Visible="false" />
     <EmbeddedResource Include="..\LICENSE.txt" LogicalName="OxipngGui.LICENSE.txt" Visible="false" />
     <EmbeddedResource Include="..\THIRD-PARTY-NOTICES.txt" LogicalName="OxipngGui.THIRD-PARTY-NOTICES.txt" Visible="false" />
@@ -49,13 +46,21 @@
 
   <ItemGroup>
     <Reference Include="System.Configuration" />
+    <Reference Include="System.IO.Compression" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="System.IO" />
   </ItemGroup>
 
   <ItemGroup>
     <PackageReference Include="Costura.Fody" Version="6.2.0">
       <PrivateAssets>all</PrivateAssets>
     </PackageReference>
-    <PackageReference Include="Ookii.Dialogs.WinForms" Version="4.0.0" />
+    <PackageReference Include="PolySharp" Version="1.17.1">
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
+    <PackageReference Include="PresentationFramework.Fluent" Version="1.0.0" />
     <PackageReference Include="System.CommandLine" Version="2.0.14" />
   </ItemGroup>
 
@@ -74,7 +79,7 @@
     </None>
   </ItemGroup>
 
-  <Target Name="FetchOxipng" BeforeTargets="BeforeBuild" Condition="'$(DesignTimeBuild)' != 'true' and (!Exists('$(OxipngStamp)') or !Exists('$(OxipngExe)') or !Exists('$(OxipngLicense)'))">
+  <Target Name="FetchOxipng" BeforeTargets="BeforeBuild" Condition="'$(DesignTimeBuild)' != 'true' and (!Exists('$(OxipngStamp)') or !Exists('$(OxipngZip)') or !Exists('$(OxipngLicense)'))">
     <Delete Files="$(OxipngZip).part" />
     <DownloadFile Condition="!Exists('$(OxipngZip)')" SourceUrl="$(OxipngUrl)" DestinationFolder="$(OxipngCacheDir)" DestinationFileName="$(OxipngArchiveName).zip.part" SkipUnchangedFiles="false" Retries="2" RetryDelayMilliseconds="2000" ContinueOnError="WarnAndContinue" />
     <Error Condition="!Exists('$(OxipngZip)') and !Exists('$(OxipngZip).part')" Text="Couldn't download $(OxipngUrl). Build once while online, or place the zip at $(OxipngZip)." />
@@ -87,7 +92,7 @@
     <RemoveDir Directories="$(OxipngUnzipDir)" />
     <Unzip SourceFiles="$(OxipngZip)" DestinationFolder="$(OxipngUnzipDir)" SkipUnchangedFiles="false" />
     <Error Condition="!Exists('$(OxipngExe)') or !Exists('$(OxipngLicense)')" Text="$(OxipngArchiveName).zip has no oxipng.exe or LICENSE.txt in its $(OxipngArchiveName) folder." />
-    <Touch Files="$(OxipngExe);$(OxipngLicense)" />
+    <Touch Files="$(OxipngZip);$(OxipngLicense)" />
     <Touch Files="$(OxipngStamp)" AlwaysCreate="true" />
   </Target>
 

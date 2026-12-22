@@ -64,7 +64,7 @@ public sealed class EmbeddedOxipngBinary : IOxipngBinary, IDisposable
     {
         var directory = Path.Combine(_cacheDirectory, Version);
         var path = Path.Combine(directory, ExecutableName);
-        var expected = EmbeddedResources.ReadBytes(EmbeddedResources.OxipngExecutable);
+        var expected = EmbeddedResources.ReadZippedFile(EmbeddedResources.OxipngArchive, ExecutableName);
         try
         {
             if (!HasContent(path, expected))
