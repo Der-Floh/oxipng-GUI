@@ -12,11 +12,13 @@ namespace OxipngGui.Services;
 /// </summary>
 internal sealed class SettingsStore(Settings settings) : ISettingsStore
 {
+    private static readonly string SectionName = "userSettings/" + typeof(Settings).FullName;
+
     private readonly Settings _settings = settings ?? throw new ArgumentNullException(nameof(settings));
 
     public UserSettings Load()
     {
-        RecoverFromCorruptFile();
+        DeleteUnreadableFile();
         UpgradeOnce();
         return new UserSettings(
             new OptimizationOptions(
@@ -54,19 +56,25 @@ internal sealed class SettingsStore(Settings settings) : ISettingsStore
         _settings.OutputFolder = settings.OutputFolder;
         _settings.ShowAdvanced = settings.ShowAdvanced;
         _settings.LastBrowseFolder = settings.LastBrowseFolder;
-        TrySave();
+        IgnoreFileErrors(_settings.Save);
     }
 
-    private void RecoverFromCorruptFile()
+    /// <summary>
+    /// Has to come before the first access to the settings: once that has failed, every later one fails as well until
+    /// the app is restarted, even without the file.
+    /// </summary>
+    private static void DeleteUnreadableFile()
     {
         try
         {
-            _ = _settings.UpgradeRequired;
+            var configuration = ConfigurationManager.OpenExeConfiguration(ConfigurationUserLevel.PerUserRoamingAndLocal);
+            var isUnreadable = configuration.HasFile && configuration.GetSection(SectionName) is null;
+            if (isUnreadable)
+                FileHelper.TryDelete(configuration.FilePath);
         }
         catch (ConfigurationErrorsException ex)
         {
-            FileHelper.TryDelete(ex.Filename ?? (ex.InnerException as ConfigurationErrorsException)?.Filename);
-            _settings.Reload();
+            FileHelper.TryDelete(ex.Filename);
         }
     }
 
@@ -75,16 +83,16 @@ internal sealed class SettingsStore(Settings settings) : ISettingsStore
         if (!_settings.UpgradeRequired)
             return;
 
-        _settings.Upgrade();
+        IgnoreFileErrors(_settings.Upgrade);
         _settings.UpgradeRequired = false;
-        TrySave();
+        IgnoreFileErrors(_settings.Save);
     }
 
-    private void TrySave()
+    private static void IgnoreFileErrors(Action access)
     {
         try
         {
-            _settings.Save();
+            access();
         }
         catch (ConfigurationErrorsException)
         {
