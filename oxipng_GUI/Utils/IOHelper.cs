@@ -1,41 +1,30 @@
 using System.Diagnostics;
+using System.Windows;
+using System.Windows.Interop;
 
-using Ookii.Dialogs.WinForms;
+using Microsoft.Win32;
 
 namespace OxipngGui.Utils;
 
 public static class IOHelper
 {
-    public static string? SelectFolder(string title, string? selectedPath = null)
+    public static string? SelectFolder(Window owner, string title, string? initialFolder = null) =>
+        FolderPicker.Show(new WindowInteropHelper(owner).Handle, title, initialFolder);
+
+    public static string[] SelectFiles(Window owner, string title, string filter, string? initialFolder = null)
     {
-        using var dialog = new VistaFolderBrowserDialog
-        {
-            Description = title,
-            UseDescriptionForTitle = true,
-        };
-
-        if (!string.IsNullOrEmpty(selectedPath) && Directory.Exists(selectedPath))
-            dialog.SelectedPath = selectedPath;
-
-        return dialog.ShowDialog() == DialogResult.OK ? dialog.SelectedPath : null;
-    }
-
-    public static string[] SelectFiles(string title, string filter, string? initialDirectory = null)
-    {
-        using var dialog = new OpenFileDialog
+        var dialog = new OpenFileDialog
         {
             Title = title,
             Filter = filter,
             CheckFileExists = true,
             Multiselect = true,
+            InitialDirectory = !string.IsNullOrEmpty(initialFolder) && Directory.Exists(initialFolder)
+                ? initialFolder
+                : Environment.GetFolderPath(Environment.SpecialFolder.MyPictures),
         };
 
-        if (!string.IsNullOrEmpty(initialDirectory) && Directory.Exists(initialDirectory))
-            dialog.InitialDirectory = initialDirectory;
-        else
-            dialog.InitialDirectory = Environment.GetFolderPath(Environment.SpecialFolder.MyPictures);
-
-        return dialog.ShowDialog() == DialogResult.OK ? dialog.FileNames : [];
+        return dialog.ShowDialog(owner) == true ? dialog.FileNames : [];
     }
 
     public static void ShowInExplorer(string path) => Process.Start("explorer.exe", $"/select,\"{path}\"")?.Dispose();

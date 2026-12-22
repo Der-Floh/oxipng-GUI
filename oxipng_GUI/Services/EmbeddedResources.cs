@@ -1,3 +1,4 @@
+using System.IO.Compression;
 using System.Reflection;
 
 namespace OxipngGui.Services;
@@ -5,7 +6,7 @@ namespace OxipngGui.Services;
 public static class EmbeddedResources
 {
     // These names must match the EmbeddedResource LogicalName and AssemblyMetadata items in oxipng_GUI.csproj.
-    public const string OxipngExecutable = "OxipngGui.oxipng.exe";
+    public const string OxipngArchive = "OxipngGui.oxipng.zip";
     public const string OxipngLicense = "OxipngGui.oxipng-LICENSE.txt";
     public const string AppLicense = "OxipngGui.LICENSE.txt";
     public const string ThirdPartyNotices = "OxipngGui.THIRD-PARTY-NOTICES.txt";
@@ -23,10 +24,14 @@ public static class EmbeddedResources
         return reader.ReadToEnd();
     }
 
-    public static byte[] ReadBytes(string name)
+    public static byte[] ReadZippedFile(string archiveName, string fileName)
     {
-        using var stream = Open(name);
-        using var buffer = new MemoryStream();
+        using var archive = new ZipArchive(Open(archiveName), ZipArchiveMode.Read);
+        var entry = archive.Entries.FirstOrDefault(entry => string.Equals(entry.Name, fileName, StringComparison.OrdinalIgnoreCase))
+            ?? throw new InvalidOperationException($"The embedded archive '{archiveName}' has no {fileName}. Rebuild oxipng_GUI.");
+
+        using var stream = entry.Open();
+        using var buffer = new MemoryStream((int)entry.Length);
         stream.CopyTo(buffer);
         return buffer.ToArray();
     }

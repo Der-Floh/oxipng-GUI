@@ -14,19 +14,20 @@ oxipng itself is a command-line program. oxipng GUI puts it behind a window you 
 
 ## Features
 
-- Drop PNG files or whole folders onto the window, or use **Add Files...** and **Add Folder...**. Folders are searched recursively for `.png` and `.apng` files.
+- Drop PNG files or whole folders onto the window, or use **Add files** and **Add folder**. Folders are searched recursively for `.png` and `.apng` files.
 - Lossless: an optimized file shows exactly the same image as the original.
 - Overwrites the originals or saves optimized copies to a folder of your choice, keeping the subfolders of added folders.
-- The common oxipng options are a click away: optimization level, metadata, Zopfli, transparent pixels and file dates. Rarer ones sit in a collapsible **Advanced options** group.
+- The common oxipng options are a click away: optimization level, metadata, Zopfli, transparent pixels and file dates. Rarer ones sit in a collapsible **Advanced options** section.
 - The defaults are the same as running `oxipng` on the command line.
 - Takes oxipng's command-line options, so a shortcut or script can open the window with files and options already set, or start optimizing right away.
 - Optimizes several files at once and uses every CPU core. Small files share oxipng runs, so folders with thousands of small images don't spend their time starting oxipng.
 - Handles folders with tens of thousands of images: the window stays responsive, and while it searches a folder it shows how many PNG files it has found.
-- Shows how much of a batch is done and about how long the rest will take.
+- Shows how much of a batch is done, in the window and on its taskbar button, and about how long the rest will take.
 - Shows each file's size before and after and how much was saved. Files that fail show oxipng's reason.
-- **STOP** works at any time. Files that aren't finished stay exactly as they were.
+- **Stop** works at any time. Files that aren't finished stay exactly as they were.
 - Remembers your settings.
-- A single exe. oxipng is embedded, so there's nothing else to install.
+- A Fluent design that follows Windows: light or dark mode, accent color and contrast themes.
+- A single exe of about 1.3 MB. oxipng is embedded, so there's nothing else to install.
 
 ## Requirements
 
@@ -44,9 +45,9 @@ The first time you optimize, the app unpacks its copy of oxipng to `%LOCALAPPDAT
 
 ### Optimizing files
 
-1. Drop PNG files or folders onto the list, or click **Add Files...** or **Add Folder...**. You can also drop files onto `oxipng_GUI.exe` itself or put a shortcut to it into your *Send to* menu. While a large folder is searched, the line at the bottom counts the PNG files found so far, and **STOP** cancels the search.
+1. Drop PNG files or folders onto the list, or click **Add files** or **Add folder**. You can also drop files onto `oxipng_GUI.exe` itself or put a shortcut to it into your *Send to* menu. While a large folder is searched, the line at the bottom counts the PNG files found so far, and **Stop** cancels the search.
 2. Check the options. The defaults suit most files.
-3. Click **OPTIMIZE**. The list fills in as files finish. The bar shows how much of the work is done, and the line below it counts the finished files and, after the first few seconds, says about how long the rest will take.
+3. Click **Optimize**. The list fills in as files finish. The bar at the bottom shows how much of the work is done, and so does the app's taskbar button. The line above the bar counts the finished files and, after the first few seconds, says about how long the rest will take.
 
 Hover over a file to see its full path and, if it failed, why. Right-click a file to show it in Explorer or remove it from the list, or press `Del`. `Ctrl+A` selects every file, and typing the start of a name jumps to it.
 
@@ -73,7 +74,7 @@ Hover over an option in the app for the same explanation.
 
 ### Running it again
 
-**OPTIMIZE** only processes files that aren't finished yet, for example after you stopped a run or fixed a file that failed. Once you change a setting, every file in the list runs again with the new settings. Adding a file that's already in the list also queues it again.
+**Optimize** only processes files that aren't finished yet, for example after you stopped a run or fixed a file that failed. Once you change a setting, every file in the list runs again with the new settings. Adding a file that's already in the list also queues it again.
 
 The app remembers its settings and the last folders you used. They're stored per Windows user under `%LOCALAPPDATA%\oxipng_GUI\`.
 
@@ -88,7 +89,7 @@ oxipng_GUI.exe -o 4 --strip safe --run "D:\Pictures"
 ```
 
 - Options that have a control in the window set that control: `-o`/`--opt`, `-s`, `--strip safe` and `--strip all`, `-z`/`--zopfli`, `-a`/`--alpha`, `-p`/`--preserve`, `-i`/`--interlace`, `--timeout`, `--fix` and `--scale16`. `--dir <folder>` selects **Save to folder** with that folder.
-- The other optimization options, such as `--zc`, `-f`/`--filters`, `--fast`, `--nx`, `--keep`, `--strip` with a list of chunks, or `--force`, go to oxipng unchanged. The window lists them above **OPTIMIZE** and locks the controls they decide, for example **Metadata** for `--keep`.
+- The other optimization options, such as `--zc`, `-f`/`--filters`, `--fast`, `--nx`, `--keep`, `--strip` with a list of chunks, or `--force`, go to oxipng unchanged. The window lists them below the options and locks the controls they decide, for example **Metadata** for `--keep`.
 - `-r`, `-q`, `-v`, `-j`, `-t` and `--sequential` are accepted and have no effect. Folders are always searched recursively, and the app chooses the number of threads itself.
 - `--out`, `--stdout`, `--dry-run` and `-` (standard input) aren't supported, because the app reads and writes the files itself.
 
@@ -98,7 +99,7 @@ oxipng_GUI.exe -o 4 --strip safe --run "D:\Pictures"
 
 ### Bundled oxipng
 
-`oxipng_GUI.csproj` pins an oxipng version and the SHA-256 of its official Windows release zip. The first build downloads the zip from GitHub, checks the hash and embeds `oxipng.exe` and its license in the app. A download that doesn't match fails the build.
+`oxipng_GUI.csproj` pins an oxipng version and the SHA-256 of its official Windows release zip. The first build downloads the zip from GitHub, checks the hash and embeds the zip and oxipng's license in the app. A download that doesn't match fails the build. `oxipng.exe` stays compressed in the zip, which keeps the app small.
 
 At runtime, `EmbeddedOxipngBinary` unpacks `oxipng.exe` to `%LOCALAPPDATA%\oxipng_GUI\oxipng\<version>\`, compares it byte by byte with the embedded copy and keeps it open read-only while the app runs, so it can't be swapped behind the app's back. Before the first batch it runs `oxipng --version` once, which catches a missing Visual C++ runtime or a blocked exe before any file is touched.
 
@@ -118,7 +119,7 @@ Starting a process takes about as long as optimizing a small PNG, so oxipng runs
 
 ### Large folders
 
-The search for PNG files runs in the background and reports how many it has found ten times a second. The file list is virtual: the app keeps the results itself and the list only builds the rows on screen, so adding 50,000 files, or updating them during a run, doesn't freeze the window.
+The search for PNG files runs in the background and reports how many it has found ten times a second. The file list is virtualized: it only builds the rows on screen, so adding 50,000 files, or updating them during a run, doesn't freeze the window.
 
 ### Progress and time left
 
@@ -140,7 +141,7 @@ To build from the command line, open a **Developer PowerShell for VS 2026** in t
 msbuild oxipng_GUI.slnx -restore -p:Configuration=Release
 ```
 
-`dotnet build` doesn't work for this project. The .NET SDK's MSBuild can't embed the window icon (a non-string resource) in a .NET Framework app and fails with `MSB3822`/`MSB3823`.
+With the .NET 10 SDK or later, `dotnet build -c Release` works too.
 
 [Costura.Fody](https://github.com/Fody/Costura) embeds NuGet dependencies into the exe at build time, so the output folder contains only `oxipng_GUI.exe`, its `.exe.config` and the `.pdb`.
 
@@ -153,18 +154,19 @@ Change `OxipngVersion` and `OxipngSha256` in `oxipng_GUI/oxipng_GUI.csproj` and 
 | Area | Used |
 | --- | --- |
 | Language | C# 14 (`LangVersion` latest, nullable reference types) |
-| Framework | .NET Framework 4.8, Windows Forms |
+| Framework | .NET Framework 4.8, WPF |
+| Theme | [PresentationFramework.Fluent](https://github.com/craq47/PresentationFramework.Fluent-NET48) 1.0.0, .NET's Fluent theme for WPF ported to .NET Framework 4.8 |
 | Optimizer | [oxipng](https://github.com/oxipng/oxipng) 10.2.1, official Windows x64 build, embedded |
-| Folder picker | [Ookii.Dialogs.WinForms](https://github.com/ookii-dialogs/ookii-dialogs-winforms) 4.0.0 |
 | Command line | [System.CommandLine](https://github.com/dotnet/command-line-api) 2.0.14 |
+| Compiler support | [PolySharp](https://github.com/Sergio0694/PolySharp) 1.17.1, for C# features that need types .NET Framework lacks |
 | Packaging | [Costura.Fody](https://github.com/Fody/Costura) 6.2.0 |
-| Native APIs | Job objects (kernel32), `StrCmpLogicalW` (shlwapi), list view messages (user32) |
+| Native APIs | Job objects (kernel32), `StrCmpLogicalW` (shlwapi), title bar and window frame (user32, dwmapi), folder picker (`IFileOpenDialog`) |
 
 ## Troubleshooting
 
 ### "oxipng needs the Microsoft Visual C++ Redistributable (x64)"
 
-The official oxipng build uses Microsoft's C++ runtime, which isn't part of a fresh Windows install. Let the app open the download, or get it from [aka.ms/vc14/vc_redist.x64.exe](https://aka.ms/vc14/vc_redist.x64.exe), install it and click **OPTIMIZE** again. There's no need to restart the app.
+The official oxipng build uses Microsoft's C++ runtime, which isn't part of a fresh Windows install. Let the app open the download, or get it from [aka.ms/vc14/vc_redist.x64.exe](https://aka.ms/vc14/vc_redist.x64.exe), install it and click **Optimize** again. There's no need to restart the app.
 
 ### "oxipng couldn't be started"
 
@@ -196,9 +198,10 @@ The app removes its temp files itself. If the PC lost power or the app was kille
 
 - [oxipng](https://github.com/oxipng/oxipng) (MIT) by Joshua Holmer and contributors does all the optimizing. Its official Windows build is embedded in the app. `THIRD-PARTY-NOTICES.txt` lists the libraries inside it.
 - The app icon is the avatar of the [oxipng GitHub organization](https://github.com/oxipng).
-- [Ookii.Dialogs.WinForms](https://github.com/ookii-dialogs/ookii-dialogs-winforms) (BSD-3-Clause) provides the modern folder picker.
+- [PresentationFramework.Fluent](https://github.com/craq47/PresentationFramework.Fluent-NET48) (MIT) by craq47 brings the Fluent theme of [WPF](https://github.com/dotnet/wpf) (MIT) to .NET Framework 4.8.
 - [System.CommandLine](https://github.com/dotnet/command-line-api) (MIT) reads the command line.
 - [Costura.Fody](https://github.com/Fody/Costura) (MIT) packs dependencies into the exe.
+- [PolySharp](https://github.com/Sergio0694/PolySharp) (MIT) makes current C# features work on .NET Framework.
 
 ## License
 
