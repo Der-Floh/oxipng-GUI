@@ -2,9 +2,9 @@ using System.Windows;
 using System.Windows.Media;
 
 using OxipngGui.Controls;
-using OxipngGui.Models;
 using OxipngGui.Theming;
 using OxipngGui.Utils;
+using OxipngGui.ViewModels;
 
 namespace OxipngGui.Views;
 
@@ -12,10 +12,10 @@ public sealed partial class AboutWindow : FluentWindow
 {
     private const string OxipngUrl = "https://github.com/oxipng/oxipng";
 
-    public AboutWindow(AboutInfo aboutInfo)
+    public AboutWindow(AboutViewModel about)
     {
         InitializeComponent();
-        DataContext = aboutInfo ?? throw new ArgumentNullException(nameof(aboutInfo));
+        DataContext = about ?? throw new ArgumentNullException(nameof(about));
         AppImage.Source = AppIcon.Load((int)Math.Round(AppImage.Width * VisualTreeHelper.GetDpi(this).DpiScaleX));
     }
 

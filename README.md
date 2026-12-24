@@ -26,6 +26,7 @@ oxipng itself is a command-line program. oxipng GUI puts it behind a window you 
 - Shows each file's size before and after and how much was saved. Files that fail show oxipng's reason.
 - **Stop** works at any time. Files that aren't finished stay exactly as they were.
 - Remembers your settings.
+- Tells you when a new version is out. That takes one request to GitHub at launch, and you can turn it off.
 - A Fluent design that follows Windows: light or dark mode, accent color and contrast themes.
 - A single exe of about 1.3 MB. oxipng is embedded, so there's nothing else to install.
 
@@ -40,6 +41,12 @@ oxipng itself is a command-line program. oxipng GUI puts it behind a window you 
 2. Put `oxipng_GUI.exe` in a folder of your choice and run it. There's no installer; oxipng is embedded in the exe.
 
 The first time you optimize, the app unpacks its copy of oxipng to `%LOCALAPPDATA%\oxipng_GUI\oxipng\<version>\`.
+
+### Updates
+
+When a new version is out, **Version x.y.z available** appears next to **About**. Click it to open the download page, and replace your `oxipng_GUI.exe` with the new one. Your settings carry over.
+
+To find out, the app asks GitHub for its latest release each time it starts. Like any web request, that shows GitHub your IP address, but nothing about your settings or files is sent. The app never downloads or installs anything by itself. To turn the check off, click **About** and switch off **Check for updates at launch**.
 
 ## Usage
 
@@ -126,6 +133,10 @@ The search for PNG files runs in the background and reports how many it has foun
 oxipng reports nothing while it works on a file, so the app learns from the runs that finished. It times each run and fits how long a run takes as a cost per run, per file and per megabyte, by least squares over the finished runs, weighted so the few large files at the start don't decide what the many small ones cost. That gives every file a weight: the bar moves by the share of the predicted work that's done, so a large file that takes long counts for more than a small one. The time left is the remaining work at the pace of the work done so far, which also covers how well the runs share the processors.
 
 The first estimate comes once 5 seconds have passed and as many runs have finished as go at a time, because the first runs all start together and the quick ones finish first. Until then the line shows the elapsed time. The largest files go first, so the estimate is roughest at the start, before any of the small files have finished. With Zopfli, two files of the same size can take very different times, because the work depends on the image rather than the file size, so the estimate there tends to be low.
+
+### Update check
+
+`UpdateChecker` asks `https://api.github.com/repos/Der-Floh/oxipng-GUI/releases/latest` in the background and compares the release's tag with the app's own version. A release only counts once its exe is uploaded, because the exe is built after the release is published. If GitHub can't be reached, the app doesn't mention it. Builds from source and from CI have version 0.0.0 and don't check.
 
 ## Building from source
 

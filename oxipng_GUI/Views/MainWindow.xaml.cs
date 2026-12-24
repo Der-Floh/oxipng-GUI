@@ -34,6 +34,7 @@ public sealed partial class MainWindow : FluentWindow
         _viewModel.SelectedRows = FilesListView.SelectedItems;
         DataContext = _viewModel;
         Loaded += async (_, _) => await _viewModel.OpenAsync(launch);
+        Loaded += async (_, _) => await _viewModel.CheckForUpdatesAsync();
     }
 
     public bool IsOptimizing => _viewModel.IsOptimizing;

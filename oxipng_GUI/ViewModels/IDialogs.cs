@@ -1,5 +1,3 @@
-using OxipngGui.Models;
-
 namespace OxipngGui.ViewModels;
 
 public interface IDialogs
@@ -10,7 +8,7 @@ public interface IDialogs
 
     string? SelectOutputFolder(string initialFolder);
 
-    void ShowAbout(AboutInfo aboutInfo);
+    void ShowAbout(AboutViewModel about);
 
     void WarnAboutFailures(int failedCount);
 

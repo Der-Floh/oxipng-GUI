@@ -19,6 +19,7 @@ public sealed class MainViewModel : ObservableObject
     private readonly Func<IBatchEstimator> _createEstimator;
     private readonly IPngFileCollector _fileCollector;
     private readonly ISettingsStore _settingsStore;
+    private readonly IUpdateChecker _updateChecker;
     private readonly AboutInfo _aboutInfo;
     private readonly IDialogs _dialogs;
     private readonly DispatcherTimer _progressTimer;
@@ -28,12 +29,13 @@ public sealed class MainViewModel : ObservableObject
     private RunProgress? _run;
     private string? _lastRunSignature;
 
-    public MainViewModel(IBatchOptimizer batchOptimizer, Func<IBatchEstimator> createEstimator, IPngFileCollector fileCollector, ISettingsStore settingsStore, AboutInfo aboutInfo, IDialogs dialogs)
+    public MainViewModel(IBatchOptimizer batchOptimizer, Func<IBatchEstimator> createEstimator, IPngFileCollector fileCollector, ISettingsStore settingsStore, IUpdateChecker updateChecker, AboutInfo aboutInfo, IDialogs dialogs)
     {
         _batchOptimizer = batchOptimizer ?? throw new ArgumentNullException(nameof(batchOptimizer));
         _createEstimator = createEstimator ?? throw new ArgumentNullException(nameof(createEstimator));
         _fileCollector = fileCollector ?? throw new ArgumentNullException(nameof(fileCollector));
         _settingsStore = settingsStore ?? throw new ArgumentNullException(nameof(settingsStore));
+        _updateChecker = updateChecker ?? throw new ArgumentNullException(nameof(updateChecker));
         _aboutInfo = aboutInfo ?? throw new ArgumentNullException(nameof(aboutInfo));
         _dialogs = dialogs ?? throw new ArgumentNullException(nameof(dialogs));
 
@@ -49,7 +51,8 @@ public sealed class MainViewModel : ObservableObject
         RemoveCommand = new RelayCommand(RemoveSelected, () => !IsBusy && SelectedRows.Count > 0);
         ClearCommand = new RelayCommand(Clear, () => !IsBusy && HasFiles);
         ShowInFolderCommand = new RelayCommand(ShowInFolder, () => SelectedRows.Count == 1);
-        AboutCommand = new RelayCommand(() => _dialogs.ShowAbout(_aboutInfo));
+        DownloadUpdateCommand = new RelayCommand(() => IOHelper.OpenUrl(UpdateChecker.DownloadPageUrl));
+        AboutCommand = new RelayCommand(() => _dialogs.ShowAbout(new AboutViewModel(_aboutInfo, _settingsStore)));
         SaveToFolderCommand = new RelayCommand(OverwriteUnlessFolderIsSelected);
         SelectOutputFolderCommand = new RelayCommand(() => SelectOutputFolder());
         OptimizeOrStopCommand = new RelayCommand(async () => await OptimizeOrStopAsync(), () => IsBusy ? _cancellation is { IsCancellationRequested: false } : HasFiles);
@@ -64,6 +67,8 @@ public sealed class MainViewModel : ObservableObject
     public ICommand ClearCommand { get; }
 
     public ICommand ShowInFolderCommand { get; }
+
+    public ICommand DownloadUpdateCommand { get; }
 
     public ICommand AboutCommand { get; }
 
@@ -105,6 +110,8 @@ public sealed class MainViewModel : ObservableObject
 
     public StatusKind StatusKind { get; private set => Set(ref field, value); }
 
+    public string? UpdateText { get; private set => Set(ref field, value); }
+
     public async Task OpenAsync(LaunchRequest launch)
     {
         if (launch is null)
@@ -113,6 +120,15 @@ public sealed class MainViewModel : ObservableObject
         await AddAsync(launch.Paths);
         if (launch.OptimizeOnStart && HasFiles)
             await OptimizeAsync();
+    }
+
+    public async Task CheckForUpdatesAsync()
+    {
+        if (!_settingsStore.CheckForUpdates)
+            return;
+
+        if (await Task.Run(() => _updateChecker.FindNewerVersionAsync()) is { } version)
+            UpdateText = $"Version {version} available";
     }
 
     public async Task AddAsync(IReadOnlyCollection<string> paths)
