@@ -18,8 +18,47 @@ jobs:
     with:
       project-path: oxipng_GUI/oxipng_GUI.csproj
 
-  automerge:
+  smoke-test:
+    name: Smoke test
     needs: ci
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Download exe
+        uses: actions/download-artifact@v8
+        with:
+          name: oxipng_GUI.exe
+
+      - name: Optimize images with every oxipng option
+        shell: pwsh
+        run: |
+          function Test-App([string] $folder, [string] $options) {
+              $output = Join-Path $env:RUNNER_TEMP optimized
+              $imageCount = @(Get-ChildItem $folder).Count
+              $app = Start-Process .\oxipng_GUI.exe -ArgumentList "--run --dir $output $options $folder" -PassThru
+              $deadline = (Get-Date).AddMinutes(1)
+              while (@(Get-ChildItem "$output\$folder\*.png" -ErrorAction Ignore).Count -lt $imageCount) {
+                  if ((Get-Date) -gt $deadline) { throw "The app didn't optimize every image within a minute. Its options were: $options" }
+                  Start-Sleep 1
+              }
+              Stop-Process $app
+              Write-Host "Optimized $imageCount image(s) with $options"
+          }
+
+          $image = 'oxipng_GUI\Resources\oxipng_GUI.png'
+          New-Item -ItemType Directory one, many | Out-Null
+          Copy-Item $image one
+          # Only with more small files than processors does the app give oxipng several files at once.
+          1..(2 * [Environment]::ProcessorCount) | ForEach-Object { Copy-Item $image "many\$_.png" }
+
+          Test-App one '--opt 1 --strip safe --zopfli --zi 1 --ziwi 1 --alpha --preserve --interlace on --timeout 60 --fix --scale16 --force'
+          Test-App many '--opt max --keep display --interlace keep --zc 5 --filters 0-9 --fast --nb --nc --np --ng --nx --nz --brute-level 1 --brute-lines 1 --max-raw-size 10MB'
+
+  automerge:
+    needs: [ci, smoke-test]
     permissions:
       contents: write
       pull-requests: write
