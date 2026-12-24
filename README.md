@@ -147,7 +147,13 @@ With the .NET 10 SDK or later, `dotnet build -c Release` works too.
 
 ### Updating oxipng
 
-Change `OxipngVersion` and `OxipngSha256` in `oxipng_GUI/oxipng_GUI.csproj` and build. The hash is the SHA-256 of `oxipng-<version>-x86_64-pc-windows-msvc.zip`, which the GitHub release page lists next to the asset. If you get it wrong, the build fails and prints the actual hash; check it against the release page before you copy it. Also review `THIRD-PARTY-NOTICES.txt` when oxipng's dependencies change.
+Every Monday, the **Update oxipng** workflow looks for a new oxipng release. If there is one, it opens a pull request with the new version and hash and starts CI for it. CI builds the app and lets it optimize sample images with every oxipng option it knows, so a release the app can't work with fails there. Merge the pull request once CI has passed and the release notes hold no surprises. To skip a version, close its pull request. To look for a release right away, run the workflow from the **Actions** tab.
+
+The workflow can only open pull requests while **Allow GitHub Actions to create and approve pull requests** is turned on under **Settings > Actions > General**.
+
+To update by hand, change `OxipngVersion` and `OxipngSha256` in `oxipng_GUI/oxipng_GUI.csproj` and the version in the table below, and build. The hash is the SHA-256 of `oxipng-<version>-x86_64-pc-windows-msvc.zip`, which the GitHub release page lists next to the asset. If you get it wrong, the build fails and prints the actual hash; check it against the release page before you copy it.
+
+Either way, review `THIRD-PARTY-NOTICES.txt` when oxipng's dependencies change.
 
 ### Tech stack
 
