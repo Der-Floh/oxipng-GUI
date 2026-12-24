@@ -43,12 +43,23 @@
                 <Style x:Key="ToolBarButton" TargetType="Button" BasedOn="{StaticResource SubtleButton}">
                     <Setter Property="ContentTemplate" Value="{StaticResource GlyphAndText}" />
                 </Style>
+                <Style x:Key="UpdateButton" TargetType="Button" BasedOn="{StaticResource ToolBarButton}">
+                    <Setter Property="Foreground" Value="{DynamicResource AccentTextFillColorPrimaryBrush}" />
+                    <Style.Triggers>
+                        <Trigger Property="Content" Value="{x:Null}">
+                            <Setter Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                    </Style.Triggers>
+                </Style>
             </DockPanel.Resources>
             <Button Content="Add files" Tag="&#xE8E5;" Command="{Binding AddFilesCommand}" Margin="0,0,8,0" ToolTip="Add PNG files to the list. You can also drop files and folders onto the list." />
             <Button Content="Add folder" Tag="&#xE8F4;" Command="{Binding AddFolderCommand}" Margin="0,0,16,0" ToolTip="Add every PNG file in a folder and its subfolders." />
             <Button Content="Remove" Tag="&#xE738;" Command="{Binding RemoveCommand}" Style="{StaticResource ToolBarButton}" Margin="0,0,4,0" />
             <Button Content="Clear" Tag="&#xE74D;" Command="{Binding ClearCommand}" Style="{StaticResource ToolBarButton}" />
-            <Button Content="About" Tag="&#xE946;" Command="{Binding AboutCommand}" Style="{StaticResource ToolBarButton}" DockPanel.Dock="Right" />
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                <Button Content="{Binding UpdateText}" Tag="&#xE896;" Command="{Binding DownloadUpdateCommand}" Style="{StaticResource UpdateButton}" Margin="0,0,4,0" ToolTip="Opens the download page in your browser.&#xA;To turn off the check for updates, click About." />
+                <Button Content="About" Tag="&#xE946;" Command="{Binding AboutCommand}" Style="{StaticResource ToolBarButton}" />
+            </StackPanel>
         </DockPanel>
 
         <Border Grid.Row="1" Style="{StaticResource Card}" Padding="4" Margin="0,0,0,12">

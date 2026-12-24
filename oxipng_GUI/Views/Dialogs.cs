@@ -1,6 +1,5 @@
 using System.Windows;
 
-using OxipngGui.Models;
 using OxipngGui.Utils;
 using OxipngGui.ViewModels;
 
@@ -17,7 +16,7 @@ internal sealed class Dialogs(Window owner) : IDialogs
 
     public string? SelectOutputFolder(string initialFolder) => IOHelper.SelectFolder(owner, "Select the folder for the optimized files", initialFolder);
 
-    public void ShowAbout(AboutInfo aboutInfo) => new AboutWindow(aboutInfo) { Owner = owner }.ShowDialog();
+    public void ShowAbout(AboutViewModel about) => new AboutWindow(about) { Owner = owner }.ShowDialog();
 
     public void WarnAboutFailures(int failedCount) => MessageDialog.Show(owner, new Message(
         MessageKind.Warning,

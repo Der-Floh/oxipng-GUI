@@ -16,6 +16,16 @@ internal sealed class SettingsStore(Settings settings) : ISettingsStore
 
     private readonly Settings _settings = settings ?? throw new ArgumentNullException(nameof(settings));
 
+    public bool CheckForUpdates
+    {
+        get => _settings.CheckForUpdates;
+        set
+        {
+            _settings.CheckForUpdates = value;
+            IgnoreFileErrors(_settings.Save);
+        }
+    }
+
     public UserSettings Load()
     {
         DeleteUnreadableFile();

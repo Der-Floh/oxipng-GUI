@@ -87,7 +87,7 @@ public sealed partial class App : Application
             settingsStore = new LaunchSettingsStore(settingsStore, launch);
 
         MainWindow = new MainWindow(
-            dialogs => new MainViewModel(batchOptimizer, () => new BatchEstimator(), new PngFileCollector(), settingsStore, aboutInfo, dialogs),
+            dialogs => new MainViewModel(batchOptimizer, () => new BatchEstimator(), new PngFileCollector(), settingsStore, new UpdateChecker(aboutInfo.AppVersion), aboutInfo, dialogs),
             launch.Request);
         ShutdownMode = ShutdownMode.OnMainWindowClose;
         MainWindow.Show();
